@@ -130,6 +130,7 @@
     .level-pill, .type-pill { border-radius:999px; padding:8px 12px; font-size:.75rem; font-weight:900; text-transform:uppercase; letter-spacing:.06em; }
     .level-pill { background:#e8f8f5; color:var(--teal-dark); }
     .type-pill { background:#f1eafe; color:var(--purple); }
+    .curriculum-tag { display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin-top:18px;padding:9px 13px;border-radius:12px;background:#fff7dc;color:#805500;font-size:.78rem;font-weight:900; }
     .question-count { color:var(--muted); font-weight:800; font-size:.85rem; }
     .prompt { font-size: clamp(1.55rem,3.5vw,2.45rem); line-height:1.2; letter-spacing:-.045em; margin:30px 0 24px; }
     .visual-aid {
@@ -196,6 +197,9 @@
     .report-actions { display:flex;gap:12px;flex-wrap:wrap;margin-top:24px; }
     .secondary-btn { border:2px solid #dce5e9;border-radius:16px;padding:14px 18px;background:white;color:var(--ink);font-weight:900; }
     .keyboard-tip { text-align:center;color:#94a3b8;font-size:.78rem;margin-top:15px; }
+    .game-footer { display:flex;justify-content:center;margin:24px 0 4px;padding:18px;border-top:1px solid rgba(24,50,74,.1); }
+    .bottom-end-btn { border:2px solid #ffd1cd;border-radius:16px;padding:14px 22px;background:#fff6f5;color:#b42318;font-weight:900; }
+    .bottom-end-btn:hover { background:#ffe8e5;border-color:#ffaaa2; }
     .leader-btn { border:0;border-radius:999px;padding:10px 15px;background:#fff4cf;color:#805500;font-weight:900; }
     .modal-backdrop { position:fixed;inset:0;z-index:30;background:rgba(12,38,57,.72);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px; }
     .leader-modal { width:min(720px,100%);max-height:min(780px,92vh);overflow:auto;background:#fffaf1;border-radius:30px;box-shadow:0 30px 90px rgba(0,0,0,.3);animation:rise .3s ease both; }
@@ -255,7 +259,6 @@
       <div class="top-actions">
         <button class="leader-btn" id="leaderBtn">🏆 Leaderboard</button>
         <button class="sound-btn" id="soundBtn" aria-label="Toggle sounds">🔊 Sound</button>
-        <button class="end-btn hidden" id="endBtn">End &amp; see report</button>
       </div>
     </header>
 
@@ -286,18 +289,17 @@
         <aside class="left-panel">
           <div class="side-card">
             <div class="stat-label">Your points</div><div class="score" id="score">0</div>
-            <div class="stat-label">Level progress</div>
+            <div class="stat-label">Streak challenge</div>
             <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
             <div class="streak-box"><div class="streak-fire">🔥</div><div class="streak-num"><span id="streak">0</span> streak</div><small id="multiplier">×1 points</small></div>
           </div>
           <div class="side-card journey-card">
             <div class="stat-label" style="margin-bottom:14px">Current route</div>
             <div class="journey">
-              <div class="stop active" data-stop="0"><span class="stop-icon">🌳</span> Botanic Gardens</div>
-              <div class="stop" data-stop="1"><span class="stop-icon">🦁</span> Merlion Park</div>
-              <div class="stop" data-stop="2"><span class="stop-icon">🎡</span> Marina Bay</div>
-              <div class="stop" data-stop="3"><span class="stop-icon">🌺</span> Gardens by Bay</div>
-              <div class="stop" data-stop="4"><span class="stop-icon">🏝️</span> Sentosa</div>
+              <div class="stop active" data-stop="0"><span class="stop-icon">🔎</span> Decimal Foundations</div>
+              <div class="stop" data-stop="1"><span class="stop-icon">🌉</span> Fraction Connections</div>
+              <div class="stop" data-stop="2"><span class="stop-icon">⚙️</span> Operations Lab</div>
+              <div class="stop" data-stop="3"><span class="stop-icon">🏆</span> MOE Challenge</div>
             </div>
           </div>
         </aside>
@@ -308,6 +310,7 @@
             <span class="question-count" id="questionCount">Question 1</span>
             <span class="type-pill" id="typePill">MCQ</span>
           </div>
+          <div class="curriculum-tag" id="currentSkill">📘 MOE P4 · Place value</div>
           <h2 class="prompt" id="prompt"></h2>
           <div class="visual-aid hidden" id="visualAid"></div>
           <div id="answerArea"></div>
@@ -330,6 +333,9 @@
           </div>
         </aside>
       </div>
+      <footer class="game-footer">
+        <button class="bottom-end-btn hidden" id="endBtn">End this attempt &amp; see my report</button>
+      </footer>
     </section>
 
     <section class="screen hidden report-wrap" id="reportScreen">
@@ -388,6 +394,7 @@
       place: { label: "Place value", tip: "Read each digit by its position: ones, tenths, hundredths, then thousandths." },
       compare: { label: "Compare & order", tip: "Line up decimal points and add zeroes as placeholders before comparing." },
       equivalent: { label: "Equivalent decimals", tip: "Adding or removing zeroes at the end does not change a decimal's value." },
+      fractions: { label: "Decimals & fractions", tip: "Use place value to write a decimal as tenths, hundredths or thousandths, and find equivalent fractions when needed." },
       rounding: { label: "Rounding", tip: "Underline the place you are rounding to, then look at the digit immediately to its right." },
       operations: { label: "Operations", tip: "Line up decimal points before adding or subtracting. Work carefully by place value." },
       multiply: { label: "× and ÷", tip: "For × or ÷ by a whole number, calculate by place value and check the size of your answer." },
@@ -398,7 +405,7 @@
       name: "Decimal Hero", score: 0, streak: 0, bestStreak: 0, total: 0, correct: 0,
       difficulty: 1, recent: [], current: null, answered: false, sound: true,
       stats: Object.fromEntries(Object.keys(topics).map(k => [k, {asked:0, correct:0}])),
-      badges: new Set(), wrongAnswers: [], usedQuestions: new Set(),
+      badges: new Set(), wrongAnswers: [], usedQuestions: new Set(), recentTopics: [],
       attemptId: "", submitted: false
     };
 
@@ -607,6 +614,142 @@
       return made;
     }
 
+    function makeStructuredQuestion(level) {
+      const rint=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+      const choices=(answer,others)=>shuffle([...new Set([String(answer),...others.map(String)])]).slice(0,4);
+      const generate={
+        place:()=>{
+          const whole=rint(1,9),digits=[rint(1,9),rint(0,9),rint(1,9)],position=rint(0,2);
+          const number=`${whole}.${digits.join("")}`,divisors=[10,100,1000],answer=tidy(digits[position]/divisors[position]);
+          return q("place","mcq",`What is the value of the digit ${digits[position]} in ${number}?`,answer,
+            choices(answer,[tidy(digits[position]/10),tidy(digits[position]/100),tidy(digits[position]/1000),String(digits[position])]),
+            `${digits[position]} is in the ${["tenths","hundredths","thousandths"][position]} place, so its value is ${answer}.`,
+            "Count the places after the decimal point: tenths, hundredths, thousandths.");
+        },
+        compare:()=>{
+          const values=new Set();
+          while(values.size<4)values.add(tidy(rint(101,9999)/1000));
+          const list=shuffle([...values]),wantLargest=Math.random()>.5,answer=wantLargest?Math.max(...list):Math.min(...list);
+          return q("compare","mcq",`Which is the ${wantLargest?"greatest":"smallest"} decimal?`,tidy(answer),list,
+            `${tidy(answer)} is the ${wantLargest?"greatest":"smallest"} after writing every number to three decimal places.`,
+            "Add placeholder zeroes so each decimal has three decimal places, then compare from left to right.");
+        },
+        equivalent:()=>{
+          const whole=rint(0,8),tenths=rint(1,9),hundredths=rint(1,9);
+          const short=`${whole}.${tenths}${hundredths}`,answer=`${short}0`;
+          return q("equivalent","mcq",`Which decimal is equivalent to ${short}?`,answer,
+            shuffle([answer,`${whole}.${tenths}0${hundredths}`,`${whole}.${hundredths}${tenths}`,`${whole}.${tenths}${(hundredths+1)%10}`]),
+            `${short} and ${answer} are equivalent because a trailing zero does not change the value.`,
+            "Only a zero added at the very end keeps the value unchanged.");
+        },
+        fractions:()=>{
+          if(Math.random()<.5){
+            const denominator=level>=3?pick([10,100,1000]):pick([10,100]);
+            let numerator=rint(1,denominator-1);
+            if(denominator===1000&&numerator%10===0)numerator++;
+            const decimal=tidy(numerator/denominator),answer=`${numerator}/${denominator}`;
+            return q("fractions","input",`Write ${decimal} as a fraction with denominator ${denominator}.`,answer,null,
+              `${decimal} means ${numerator} ${denominator===10?"tenths":denominator===100?"hundredths":"thousandths"}, so the fraction is ${answer}.`,
+              `Read the final decimal place: it tells you whether the denominator is 10, 100 or 1000.`,
+              denominator===100?numerator:"");
+          }
+          const denominator=pick([2,4,5,10,20,25,50,100]),numerator=rint(1,denominator-1),answer=tidy(numerator/denominator);
+          return q("fractions","input",`Express ${numerator}/${denominator} as a decimal.`,answer,null,
+            `${numerator} ÷ ${denominator} = ${answer}.`,
+            "Find an equivalent fraction with denominator 10 or 100, or divide the numerator by the denominator.");
+        },
+        rounding:()=>{
+          const mode=level===1?"whole":level===2?pick(["whole","tenth"]):pick(["whole","tenth","hundredth"]);
+          if(mode==="whole"){
+            const value=rint(101,999)/100,answer=String(Math.round(value));
+            return q("rounding","mcq",`Round ${value.toFixed(2)} to the nearest whole number.`,answer,
+              shuffle([answer,String(Math.max(0,Number(answer)-1)),String(Number(answer)+1),value.toFixed(1)]),
+              `The tenths digit decides that ${value.toFixed(2)} rounds to ${answer}.`,
+              "Look at the tenths digit. Five or more rounds up; four or less stays.");
+          }
+          if(mode==="tenth"){
+            const value=rint(1001,9999)/1000,answer=(Math.round(value*10)/10).toFixed(1);
+            return q("rounding","input",`Round ${value.toFixed(3)} to 1 decimal place.`,answer,null,
+              `The hundredths digit decides that ${value.toFixed(3)} rounds to ${answer}.`,
+              "Underline the tenths digit, then look at the hundredths digit.");
+          }
+          const value=rint(1001,9999)/1000,answer=(Math.round(value*100)/100).toFixed(2);
+          return q("rounding","input",`Round ${value.toFixed(3)} to 2 decimal places.`,answer,null,
+            `The thousandths digit decides that ${value.toFixed(3)} rounds to ${answer}.`,
+            "Underline the hundredths digit, then look at the thousandths digit.");
+        },
+        operations:()=>{
+          const a=rint(250,1500),b=rint(101,Math.min(900,a-1)),subtract=Math.random()<.5;
+          const answer=subtract?tidy((a-b)/100):tidy((a+b)/100);
+          return q("operations","input",`Calculate ${(a/100).toFixed(2)} ${subtract?"−":"+"} ${(b/100).toFixed(2)}.`,answer,null,
+            `Line up the decimal points. The answer is ${answer}.`,
+            "Write both numbers with two decimal places and work one place-value column at a time.");
+        },
+        multiply:()=>{
+          if(level>=4&&Math.random()<.4){
+            const divisor=pick([2,4,5,8]),whole=rint(divisor+1,60),answer=tidy(whole/divisor);
+            return q("multiply","input",`Divide ${whole} by ${divisor}. Give the quotient as a decimal.`,answer,null,
+              `${whole} ÷ ${divisor} = ${answer}.`,
+              "Continue the division past the ones place by adding a decimal point and zeroes.");
+          }
+          if(Math.random()<.5){
+            const value=rint(11,499)/100,multiplier=rint(2,9),answer=tidy(value*multiplier);
+            return q("multiply","input",`Calculate ${value.toFixed(2)} × ${multiplier}.`,answer,null,
+              `${value.toFixed(2)} × ${multiplier} = ${answer}.`,
+              "Multiply by place value, then check that the decimal point gives a sensible answer.");
+          }
+          const divisor=rint(2,9),quotient=rint(11,250)/100,dividend=quotient*divisor,answer=tidy(quotient);
+          return q("multiply","input",`Calculate ${tidy(dividend)} ÷ ${divisor}.`,answer,null,
+            `${tidy(dividend)} ÷ ${divisor} = ${answer}.`,
+            "Think: what decimal multiplied by the divisor gives the dividend?");
+        },
+        problems:()=>{
+          if(level===1){
+            const first=rint(105,695),second=rint(105,695),answer=tidy((first+second)/100);
+            return q("problems","input",`A fruit stall sells ${(first/100).toFixed(2)} kg of apples in the morning and ${(second/100).toFixed(2)} kg in the afternoon. How many kilograms are sold altogether?`,answer,null,
+              `${(first/100).toFixed(2)} + ${(second/100).toFixed(2)} = ${answer} kg.`,
+              "The word “altogether” tells you to add.");
+          }
+          if(level===2){
+            const total=rint(900,1800),used1=rint(125,350),used2=rint(125,350),answer=tidy((total-used1-used2)/100);
+            return q("problems","input",`A container holds ${(total/100).toFixed(2)} L. ${(used1/100).toFixed(2)} L is used in the morning and ${(used2/100).toFixed(2)} L in the afternoon. How much remains?`,answer,null,
+              `Subtract both amounts: ${(total/100).toFixed(2)} − ${(used1/100).toFixed(2)} − ${(used2/100).toFixed(2)} = ${answer} L.`,
+              "This is a two-step problem. Subtract the morning amount, then the afternoon amount.");
+          }
+          if(level===3){
+            const price=rint(75,275),quantity=rint(3,7),paid=30,cost=price*quantity,answer=tidy((paid*100-cost)/100);
+            return q("problems","input",`One workbook costs $${(price/100).toFixed(2)}. Mrs Lim buys ${quantity} workbooks and pays with $${paid}. How much change does she receive?`,`$${Number(answer).toFixed(2)}`,null,
+              `${quantity} × $${(price/100).toFixed(2)} = $${(cost/100).toFixed(2)}. Then $${paid.toFixed(2)} − $${(cost/100).toFixed(2)} = $${Number(answer).toFixed(2)}.`,
+              "Multiply to find the total cost first, then subtract from the amount paid.");
+          }
+          const packets=rint(4,8),each=rint(125,375)/100,used=rint(100,300)/100,groups=pick([2,4,5]);
+          const remaining=packets*each-used,answer=(Math.round((remaining/groups)*100)/100).toFixed(2);
+          return q("problems","input",`${packets} packets contain ${each.toFixed(2)} kg of flour each. ${used.toFixed(2)} kg is used. The rest is shared equally among ${groups} groups. How many kilograms does each group receive? Round your answer to 2 decimal places.`,answer,null,
+            `${packets} × ${each.toFixed(2)} = ${tidy(packets*each)} kg. After using ${used.toFixed(2)} kg, ${tidy(remaining)} kg remains. ${tidy(remaining)} ÷ ${groups} ≈ ${answer} kg.`,
+            "Three steps: find the total, subtract what was used, then divide and round.");
+        }
+      };
+      const pools={
+        1:["place","place","compare","equivalent","fractions","rounding","problems"],
+        2:["compare","equivalent","fractions","fractions","rounding","rounding","operations","problems"],
+        3:["fractions","rounding","rounding","operations","operations","multiply","multiply","problems","problems"],
+        4:["fractions","rounding","operations","multiply","multiply","problems","problems","problems"]
+      };
+      const pool=pools[Math.min(4,level)]||pools[4];
+      for(let attempt=0;attempt<5000;attempt++){
+        const topic=pick(pool);
+        if(state.recentTopics.slice(-2).includes(topic))continue;
+        const made=generate[topic]();
+        const key=[made.topic,made.prompt,made.answer,...(made.options||[]).map(String).sort()].join("|");
+        if(state.usedQuestions.has(key))continue;
+        state.usedQuestions.add(key);
+        state.recentTopics.push(topic);
+        state.recentTopics=state.recentTopics.slice(-4);
+        return made;
+      }
+      return makeFreshQuestion(level);
+    }
+
     function visualGrid(value) {
       const filled=Math.round(Number(value));
       return `<div class="hundred-grid">${Array.from({length:100},(_,i)=>`<i class="${i<filled?"fill":""}"></i>`).join("")}</div><span class="visual-label">${filled}/100</span>`;
@@ -614,13 +757,14 @@
 
     function renderQuestion() {
       state.answered=false;
-      state.current=makeFreshQuestion(state.difficulty);
+      state.current=makeStructuredQuestion(state.difficulty);
       const c=state.current;
       $("#prompt").textContent=c.prompt;
       $("#typePill").textContent=c.type==="mcq"?"MCQ":"Solve it";
       $("#questionCount").textContent=`Question ${state.total+1}`;
-      const names=["","Explorer","Trailblazer","Decimal Master"];
+      const names=["","Foundation","Connector","Operator","MOE Challenge"];
       $("#levelPill").textContent=`Level ${state.difficulty} · ${names[state.difficulty]}`;
+      $("#currentSkill").textContent=`📘 MOE P4 · ${topics[c.topic].label}`;
       $("#feedback").className="feedback hidden";
       $("#hintBtn").classList.remove("hidden");
       const va=$("#visualAid");
@@ -666,7 +810,7 @@
         showFeedback(false,`The answer is ${c.answer}`,c.explanation);
       }
       state.recent=state.recent.slice(-5);
-      adaptDifficulty();
+      adaptDifficulty(ok);
       unlockBadges();
       updateUI();
       document.querySelectorAll(".option,.submit-btn,.answer-input").forEach(el=>el.disabled=true);
@@ -678,11 +822,18 @@
       $("#nextBtn").onclick=renderQuestion; $("#hintBtn").classList.add("hidden");
       setTimeout(()=>$("#nextBtn")?.focus(),100);
     }
-    function adaptDifficulty() {
-      if(state.recent.length<4)return;
-      const rate=state.recent.reduce((a,b)=>a+b,0)/state.recent.length;
-      if(rate>=.8 && state.difficulty<3){state.difficulty++;state.recent=[];}
-      else if(rate<=.4 && state.difficulty>1){state.difficulty--;state.recent=[];}
+    function adaptDifficulty(correct) {
+      const oldLevel=state.difficulty;
+      if(correct){
+        const streakLevel=state.streak>=6?4:state.streak>=4?3:state.streak>=2?2:1;
+        state.difficulty=Math.max(state.difficulty,streakLevel);
+      }else{
+        state.difficulty=Math.max(1,state.difficulty-1);
+      }
+      if(state.difficulty>oldLevel){
+        $("#mascotTalk").textContent=`Level up! Your ${state.streak}-answer streak unlocked harder MOE questions.`;
+        confetti(28);
+      }
     }
     function unlockBadges() {
       if(state.total>=1)state.badges.add("first");
@@ -696,8 +847,10 @@
       $("#score").textContent=state.score.toLocaleString();
       $("#streak").textContent=state.streak;
       $("#multiplier").textContent=`×${state.streak>=5?3:state.streak>=3?2:1} points`;
-      $("#xpFill").style.width=`${Math.min(100,(state.total%5)*20)}%`;
-      const stop=state.total%5;
+      const starts=[0,0,2,4,6],next=[0,2,4,6,6];
+      const progress=state.difficulty===4?100:Math.max(0,Math.min(100,(state.streak-starts[state.difficulty])/(next[state.difficulty]-starts[state.difficulty])*100));
+      $("#xpFill").style.width=`${progress}%`;
+      const stop=state.difficulty-1;
       document.querySelectorAll(".stop").forEach((el,i)=>{
         el.classList.toggle("active",i===stop);el.classList.toggle("done",i<stop);
       });
@@ -813,7 +966,7 @@
       confetti(accuracy>=70?35:10);
     }
     function reset() {
-      Object.assign(state,{score:0,streak:0,bestStreak:0,total:0,correct:0,difficulty:1,recent:[],current:null,answered:false,badges:new Set(),wrongAnswers:[],usedQuestions:new Set(),attemptId:newAttemptId(),submitted:false});
+      Object.assign(state,{score:0,streak:0,bestStreak:0,total:0,correct:0,difficulty:1,recent:[],current:null,answered:false,badges:new Set(),wrongAnswers:[],usedQuestions:new Set(),recentTopics:[],attemptId:newAttemptId(),submitted:false});
       state.stats=Object.fromEntries(Object.keys(topics).map(k=>[k,{asked:0,correct:0}]));
       document.querySelectorAll(".badge").forEach(b=>b.classList.remove("earned"));
       startGame();
